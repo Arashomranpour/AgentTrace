@@ -238,4 +238,4 @@ ruff check . && ruff format --check .
 
 ## License
 
-MIT © Alex Omra
+MIT © Arash Omranpour
