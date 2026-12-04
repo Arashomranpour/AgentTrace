@@ -81,12 +81,14 @@ def test_slow_spans_and_stats(stored):
     _run(tracer, "fast")
     _run(tracer, "broken", fail=True)
     tracer.flush()
-    slow = store.find_spans(order="slowest", limit=1)[0]
-    assert slow["name"] == "slow"
+    slow_trace = store.list_traces(name_contains="slow")[0]["trace_id"]
+    slowest = store.find_spans(order="slowest", limit=1)[0]
+    assert slowest["trace_id"] == slow_trace  # the root or its sleeping tool
+    assert slowest["duration_ms"] >= 90  # coarse clocks (Windows) round to ~15.6ms
     stats = store.stats()
     assert stats["traces"] == 3 and stats["failed_traces"] == 1
     assert stats["error_rate"] == pytest.approx(1 / 3, abs=1e-3)
-    assert stats["latency_ms"]["max"] >= 120
+    assert stats["latency_ms"]["max"] >= 90
     assert stats["models"][0]["model"] == "gpt-4o-mini"
     assert stats["models"][0]["calls"] == 3
     assert stats["top_tools"][0] == {

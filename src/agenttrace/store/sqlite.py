@@ -220,7 +220,7 @@ FROM spans r JOIN spans s ON s.trace_id = r.trace_id
 WHERE r.parent_span_id IS NULL {where}
 GROUP BY r.span_id
 {having}
-ORDER BY r.start_ns DESC
+ORDER BY r.start_ns DESC, r.rowid DESC
 LIMIT ?
 """
 
@@ -348,7 +348,7 @@ class TraceStore:
         if since_minutes:
             where.append("start_ns >= ?")
             params.append(time.time_ns() - int(since_minutes * 60e9))
-        order_by = "duration_ms DESC" if order == "slowest" else "start_ns DESC"
+        order_by = "duration_ms DESC" if order == "slowest" else "start_ns DESC, rowid DESC"
         rows = self._query(
             "SELECT span_id, trace_id, parent_span_id, name, span_type, status, status_message,"
             " error_type, duration_ms, model, start_ns, events FROM spans"

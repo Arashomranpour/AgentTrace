@@ -31,7 +31,9 @@ def _children(spans: list[dict[str, Any]]) -> tuple[dict[str | None, list[dict]]
         parent = s.get("parent_span_id")
         kids[parent if parent in by_id else None].append(s)
     for v in kids.values():
-        v.sort(key=lambda s: s["start_ns"])
+        # start time first; on coarse clocks (Windows) fall back to the end order
+        # recorded by the store, which for siblings matches execution order.
+        v.sort(key=lambda s: (s["start_ns"], s.get("seq", 0)))
     return kids, by_id
 
 
@@ -256,11 +258,22 @@ def analyze(summary: dict[str, Any] | None, spans: list[dict[str, Any]]) -> dict
     }
 
 
+def _preorder(spans: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    kids, _ = _children(spans)
+    out: list[dict[str, Any]] = []
+    stack = list(reversed(kids.get(None, [])))
+    while stack:
+        s = stack.pop()
+        out.append(s)
+        stack.extend(reversed(kids.get(s["span_id"], [])))
+    return out
+
+
 def _keyed(spans: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     _, by_id = _children(spans)
     seen: Counter[str] = Counter()
     out = {}
-    for s in sorted(spans, key=lambda s: s["start_ns"]):
+    for s in _preorder(spans):  # execution order, robust to equal timestamps
         base = " > ".join(_path(s, by_id)[1:]) or "(root)"
         seen[base] += 1
         key = base if seen[base] == 1 else f"{base} #{seen[base]}"
