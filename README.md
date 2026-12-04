@@ -3,8 +3,8 @@
 <!-- mcp-name: io.github.Arashomranpour/agenttrace -->
 
 [![CI](https://github.com/Arashomranpour/AgentTrace/actions/workflows/ci.yml/badge.svg)](https://github.com/Arashomranpour/AgentTrace/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/agenttrace-mcp)](https://pypi.org/project/agenttrace-mcp/)
-[![Python](https://img.shields.io/pypi/pyversions/agenttrace-mcp)](https://pypi.org/project/agenttrace-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/agenttrace-mcp?cacheSeconds=3600)](https://pypi.org/project/agenttrace-mcp/)
+[![Python](https://img.shields.io/pypi/pyversions/agenttrace-mcp?cacheSeconds=3600)](https://pypi.org/project/agenttrace-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Arashomranpour%2Fagenttrace-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Arashomranpour/agenttrace)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
