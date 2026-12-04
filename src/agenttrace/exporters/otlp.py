@@ -15,7 +15,7 @@ def build_otlp_exporter(endpoint: str, api_key: str | None = None) -> SpanExport
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     except ImportError as exc:  # pragma: no cover
         raise ImportError(
-            "Sending traces needs the OTLP exporter: pip install 'agenttrace-otel[otlp]'"
+            "Sending traces needs the OTLP exporter: pip install 'agenttrace-mcp[otlp]'"
         ) from exc
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
     return OTLPSpanExporter(endpoint=traces_url(endpoint), headers=headers)

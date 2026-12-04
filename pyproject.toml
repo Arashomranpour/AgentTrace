@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agenttrace-otel"
+name = "agenttrace-mcp"
 version = "0.1.0"
-description = "Observability for AI agents: traces, spans and events of LLM calls, tools and agents, built on OpenTelemetry."
+description = "MCP-native observability for AI agents: trace LLM calls, tools and LangGraph nodes with OpenTelemetry, then let an AI agent debug the runs over MCP."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -19,17 +19,34 @@ classifiers = [
   "Topic :: Software Development :: Debuggers",
   "Topic :: System :: Monitoring",
 ]
-dependencies = ["opentelemetry-api>=1.25", "opentelemetry-sdk>=1.25"]
+dependencies = ["opentelemetry-api>=1.25", "opentelemetry-sdk>=1.25", "mcp>=1.9,<2"]
 
 [project.optional-dependencies]
 otlp = ["opentelemetry-exporter-otlp-proto-http>=1.25"]
-dev = ["pytest>=8", "ruff>=0.6", "opentelemetry-exporter-otlp-proto-http>=1.25"]
+langchain = ["langchain-core>=0.3"]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6",
+  "opentelemetry-exporter-otlp-proto-http>=1.25",
+  "langchain-core>=0.3",
+  "langgraph>=0.2",
+]
+
+[project.scripts]
+agenttrace-mcp = "agenttrace.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/Arashomranpour/AgentTrace"
+Repository = "https://github.com/Arashomranpour/AgentTrace"
+Issues = "https://github.com/Arashomranpour/AgentTrace/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agenttrace"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "auto"
 
 [tool.ruff]
 line-length = 100
@@ -38,3 +55,6 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B904"]
+
+[tool.ruff.format]
+exclude = ["*.md"]

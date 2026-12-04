@@ -35,6 +35,7 @@ F = TypeVar("F", bound=Callable[..., Any])
 ENV_ENDPOINT = "AGENTTRACE_ENDPOINT"
 ENV_API_KEY = "AGENTTRACE_API_KEY"
 ENV_DISABLED = "AGENTTRACE_DISABLED"
+ENV_STORE = "AGENTTRACE_STORE"
 
 
 class AgentTrace:
@@ -51,6 +52,10 @@ class AgentTrace:
         capture_io: record inputs/outputs. Turn off for sensitive workloads.
         redact: True for the built-in Redactor, False to disable, or a callable.
         max_chars: cap on any single input/output attribute.
+        store: True (or a file path) to keep traces in a local SQLite file
+            (default ~/.agenttrace/traces.db) that the AgentTrace MCP server
+            reads. Env: AGENTTRACE_STORE=1, AGENTTRACE_DB=path.
+        retention_days: delete stored traces older than this at start-up.
     """
 
     def __init__(
@@ -64,6 +69,8 @@ class AgentTrace:
         capture_io: bool = True,
         redact: bool | Callable[[str], str] = True,
         max_chars: int = 8000,
+        store: bool | str | os.PathLike[str] | None = None,
+        retention_days: float | None = 30,
     ) -> None:
         self.project_name = project_name
         self.capture_io = capture_io
@@ -94,15 +101,34 @@ class AgentTrace:
             self._provider.add_span_processor(
                 BatchSpanProcessor(build_otlp_exporter(endpoint, api_key))
             )
+        if store is None:
+            store = os.getenv(ENV_STORE, "").lower() in {"1", "true", "yes"}
+        self.store_path: str | None = None
+        if store and self.enabled:
+            from ..store.sqlite import SQLiteSpanExporter
+
+            sqlite_exporter = SQLiteSpanExporter(
+                None if store is True else store, retention_days=retention_days
+            )
+            self.store_path = str(sqlite_exporter.path)
+            self._provider.add_span_processor(
+                BatchSpanProcessor(
+                    sqlite_exporter,
+                    schedule_delay_millis=500,
+                    max_queue_size=50_000,
+                    max_export_batch_size=1024,
+                )
+            )
         for exp in exporters if self.enabled else ():
             self._provider.add_span_processor(SimpleSpanProcessor(exp))
         if console is None:
-            console = not endpoint and not exporters
+            console = not endpoint and not exporters and not store
         if console and self.enabled:
             from ..exporters.console import ConsoleTraceExporter
 
             self._provider.add_span_processor(SimpleSpanProcessor(ConsoleTraceExporter()))
 
+        self._shut_down = False
         self._tracer = self._provider.get_tracer("agenttrace", __version__)
         atexit.register(self.shutdown)
 
@@ -230,4 +256,12 @@ class AgentTrace:
         return self._provider.force_flush(timeout_ms)
 
     def shutdown(self) -> None:
-        self._provider.shutdown()
+        if not self._shut_down:
+            self._shut_down = True
+            self._provider.shutdown()
+
+    def langchain_handler(self):
+        """Callback handler for LangChain / LangGraph: ``config={"callbacks": [h]}``."""
+        from ..integrations.langchain import AgentTraceCallbackHandler
+
+        return AgentTraceCallbackHandler(self)

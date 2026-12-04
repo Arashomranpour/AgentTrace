@@ -1,10 +1,10 @@
-"""Run: python examples/simple_agent.py  (prints the trace tree)."""
+"""Run: python examples/simple_agent.py  (prints the trace tree, saves it for the MCP server)."""
 
 import time
 
 from agenttrace import AgentTrace
 
-tracer = AgentTrace(project_name="my-first-agent")
+tracer = AgentTrace(project_name="my-first-agent", console=True, store=True)
 
 
 @tracer.observe(span_type="tool")
