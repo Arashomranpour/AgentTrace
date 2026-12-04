@@ -112,6 +112,35 @@ Without `uv`, run `pip install agenttrace-mcp` and use `"command": "agenttrace-m
 - *"Compare the last successful run with the failed one."*
 - *"Which tool is the slowest, and what's my error rate today?"*
 
+### Real session: Claude debugging a failed run
+
+Recorded with Claude connected to AgentTrace on Windows (Python 3.14), after running [`examples/langgraph_sql_agent.py`](examples/langgraph_sql_agent.py) once with a good query and once with a typo. These are the real tool results, shortened:
+
+**`get_stats(since_hours=48)`**
+
+```json
+{ "traces": 2, "failed_traces": 1, "error_rate": 0.5,
+  "latency_ms": { "p50": 13.5, "p95": 54.3 },
+  "top_tools": [ { "name": "run_sql", "calls": 2, "errors": 1, "avg_ms": 20.9 } ],
+  "error_types": [ { "error_type": "OperationalError", "count": 3 } ] }
+```
+
+**`analyze_trace("793ea506")`**
+
+```json
+{ "findings": [
+    "Run failed. The error originated in tool span 'run_sql' (LangGraph > executor > run_sql): OperationalError: no such column: revenu",
+    "'run_sql' accounts for 74% of the run's time." ],
+  "failure": {
+    "path": "LangGraph > executor > run_sql",
+    "input": "{\"query\": \"SELECT region, SUM(revenu) FROM sales GROUP BY region\"}",
+    "exception": { "type": "sqlite3.OperationalError",
+                   "stacktrace_tail": "... line 58, in run_sql ... no such column: revenu" } },
+  "what_to_check": [ "Check the tool's arguments (the span input) against what the tool expects; the LLM may have produced malformed or out-of-range arguments." ] }
+```
+
+From these, Claude answered: *the run failed because the planner LLM wrote `SUM(revenu)` instead of `SUM(revenue)`; the error started in `run_sql` and propagated up through `executor`.*
+
 ## MCP tools
 
 All tools are read-only. Trace IDs accept a unique prefix of 6 or more characters.
