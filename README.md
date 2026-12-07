@@ -8,6 +8,8 @@
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Arashomranpour%2Fagenttrace-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Arashomranpour/agenttrace)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+[![AgentTrace MCP server](https://mcprush.com/badge/arashomranpour-agenttrace-mcp/card.svg)](https://mcprush.com/to/arashomranpour-agenttrace-mcp?ref=badge)
+
 **MCP-native observability for AI agents.** AgentTrace records each step of an agent run: LLM calls, tool calls, LangGraph nodes, retries, errors, latency and tokens. It is built on OpenTelemetry. An **MCP server** then lets an AI agent (Claude, Cursor, any MCP client) investigate those runs for you:
 
 > *"Why did my sales agent fail on its last run?"*
