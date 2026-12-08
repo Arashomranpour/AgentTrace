@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/agenttrace-mcp?cacheSeconds=3600)](https://pypi.org/project/agenttrace-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Arashomranpour%2Fagenttrace-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Arashomranpour/agenttrace)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/arashomranpour-agenttrace-96ekt6?v=0bd02db0ff02bcdf8c3eb858d8afcce4)](https://m8ven.ai/mcp/arashomranpour-agenttrace-96ekt6?s=readme)
 
 [![AgentTrace MCP server](https://mcprush.com/badge/arashomranpour-agenttrace-mcp/card.svg)](https://mcprush.com/to/arashomranpour-agenttrace-mcp?ref=badge)
 
